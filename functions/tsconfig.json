@@ -1,0 +1,15 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["node"],
+    // src/index.ts reports the deployed version, and package.json is the one
+    // place that knows it. esbuild inlines the import at build time.
+    "resolveJsonModule": true,
+    // Tests import scripts/*.ts by the `.ts` path Node needs to run them (Item 8).
+    "allowImportingTsExtensions": true
+  },
+  // The vitest configs are listed so type-aware eslint can parse them; a file
+  // outside the project service is reported as a parsing error, not skipped.
+  "include": ["src/**/*.ts", "test/**/*.ts", "build.mjs", "vitest.*.config.ts", "vitest.config.ts"]
+}

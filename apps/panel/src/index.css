@@ -1,0 +1,197 @@
+@import 'tailwindcss';
+
+/* Self-hosted IBM Plex: Sans for UI chrome, Mono for keys and code, Sans Arabic
+   so RTL locale previews have real glyphs instead of a fallback. */
+@import '@fontsource-variable/ibm-plex-sans';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+@import '@fontsource/ibm-plex-sans-arabic/400.css';
+@import '@fontsource/ibm-plex-sans-arabic/600.css';
+@import 'tw-animate-css';
+/* Redesign tokens, scoped to `[data-ui='v2']` so nothing below changes. */
+@import './styles/tokens.css';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  --font-sans: 'IBM Plex Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-arabic: 'IBM Plex Sans Arabic', 'IBM Plex Sans Variable', ui-sans-serif, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+
+  /* Anything rendered right-to-left (locale previews from M1 onward) picks up
+     the Arabic family automatically. */
+  [dir='rtl'] {
+    font-family: var(--font-arabic);
+  }
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  /* Every focusable element gets a visible ring. shadcn's Button paints its own
+     (in the utilities layer, which wins over this base rule), so this is the
+     floor for links and anything added later. */
+  :focus-visible {
+    @apply outline-ring outline-2 outline-offset-2;
+  }
+}
+
+@theme inline {
+  /* Radii are the design's, not a scale derived from one number: buttons and
+     inputs 6px, inner cards 7px, panels 8px, dialogs 10px, pills fully round. */
+  --radius-sm: 5px;
+  --radius-md: 6px;
+  --radius-lg: 7px;
+  --radius-xl: 8px;
+  --radius-2xl: 10px;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-tint: var(--primary-tint);
+  --color-primary-tint-strong: var(--primary-tint-strong);
+  --color-primary-ink: var(--primary-ink);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-subtle: var(--subtle);
+  --color-subtle-foreground: var(--subtle-foreground);
+  --color-faint: var(--faint);
+  --color-placeholder: var(--placeholder);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-tint: var(--destructive-tint);
+  --color-destructive-border: var(--destructive-border);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-border-rule: var(--border-rule);
+  --color-border-hairline: var(--border-hairline);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-row-selected: var(--row-selected);
+  --color-row-focus: var(--row-focus);
+
+  /* Status chips. Each status is a background/foreground pair, straight from the
+     design's own colour table. */
+  --color-status-source: var(--status-source);
+  --color-status-source-foreground: var(--status-source-foreground);
+  --color-status-empty: var(--status-empty);
+  --color-status-empty-foreground: var(--status-empty-foreground);
+  --color-status-machine: var(--status-machine);
+  --color-status-machine-foreground: var(--status-machine-foreground);
+  --color-status-machine-dot: var(--status-machine-dot);
+  --color-status-reviewed: var(--status-reviewed);
+  --color-status-reviewed-foreground: var(--status-reviewed-foreground);
+  --color-status-outdated: var(--status-outdated);
+  --color-status-outdated-foreground: var(--status-outdated-foreground);
+  --color-status-outdated-border: var(--status-outdated-border);
+
+  --color-rtl-badge: var(--rtl-badge);
+  --color-rtl-badge-foreground: var(--rtl-badge-foreground);
+  --color-platform-badge: var(--platform-badge);
+  --color-platform-badge-foreground: var(--platform-badge-foreground);
+
+  --color-code-surface: var(--code-surface);
+  --color-code-foreground: var(--code-foreground);
+  --color-code-comment: var(--code-comment);
+  --color-code-string: var(--code-string);
+}
+
+/*
+ * Every value below is taken from the design bundle
+ * (design/tms-admin-panel-design/project/Locapush Admin Panel.dc.html) — the screens
+ * for the surfaces and rules, and the data script at the end of that file for
+ * the status chip pairs. Do not adjust one to taste: the grid reads as a
+ * document because these greys are only a step or two apart, and a "rounder"
+ * hex flattens it.
+ *
+ * The design is light-only and the panel never sets a `dark` class, so there is
+ * no dark palette here. If one is ever wanted it has to be designed, not
+ * inverted — the status pairs carry meaning that a filter would destroy.
+ */
+:root {
+  --background: #f7f7f8;
+  --foreground: #18181b;
+
+  --card: #ffffff;
+  --card-foreground: #18181b;
+  --popover: #ffffff;
+  --popover-foreground: #18181b;
+
+  --primary: #4c5bd4;
+  --primary-foreground: #ffffff;
+  --primary-hover: #3d4bc0;
+  /* Tinted surfaces: the bulk bar and the new-key row. */
+  --primary-tint: #eef0fb;
+  --primary-tint-strong: #dde1f4;
+  /* Primary as text, e.g. the bulk-bar actions. */
+  --primary-ink: #3d4bc0;
+
+  /* The tab pill and other quiet pressed states. */
+  --secondary: #eff0f4;
+  --secondary-foreground: #18181b;
+
+  /* Panel chrome that is a shade off white: toolbars, table head, footers. */
+  --muted: #fbfbfc;
+  --muted-foreground: #6e6e77;
+  --subtle: #f1f1f3;
+  --subtle-foreground: #84848c;
+  --faint: #8a8a92;
+  --placeholder: #9a9aa1;
+
+  --accent: #f3f3f5;
+  --accent-foreground: #18181b;
+
+  --destructive: #b3403a;
+  --destructive-foreground: #ffffff;
+  --destructive-tint: #fae7e5;
+  --destructive-border: #eab8b4;
+
+  /* Four rule weights, heaviest to lightest: panel edge, header, input, grid. */
+  --border-strong: #dedee2;
+  --border: #e4e4e8;
+  --border-rule: #e6e6e9;
+  --border-hairline: #f0f0f2;
+  --input: #e0e0e4;
+  --ring: #4c5bd4;
+
+  --row-selected: #f7f8fd;
+  --row-focus: #eef0fb;
+
+  --status-source: #eef1f8;
+  --status-source-foreground: #5a6478;
+  --status-empty: #f1f1f3;
+  --status-empty-foreground: #84848c;
+  --status-machine: #fcf0d4;
+  --status-machine-foreground: #9a6a00;
+  --status-machine-dot: #d9950b;
+  --status-reviewed: #dff5e7;
+  --status-reviewed-foreground: #177a3d;
+  --status-outdated: #e2ecfa;
+  --status-outdated-foreground: #2563ac;
+  --status-outdated-border: #b9cfec;
+
+  --rtl-badge: #f1ebf9;
+  --rtl-badge-foreground: #7a5ea6;
+  --platform-badge: #eaf3fb;
+  --platform-badge-foreground: #2a6496;
+
+  --code-surface: #232329;
+  --code-foreground: #d6d6de;
+  --code-comment: #8a8a94;
+  --code-string: #a8c7a0;
+}

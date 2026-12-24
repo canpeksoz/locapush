@@ -1,0 +1,41 @@
+# The same lints the SDK holds itself to, so the example cannot demonstrate a
+# style the package would reject. `packages/locapush_flutter/analysis_options.yaml`
+# argues each addition; the two lists are deliberately identical rather than
+# "recommended for apps", because the code an integrator copies out of an
+# example is the code they ship.
+include: package:flutter_lints/flutter.yaml
+
+# 100 columns, matching `.prettierrc.json` at the repo root and the SDK.
+formatter:
+  page_width: 100
+
+analyzer:
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+  errors:
+    unused_import: error
+    unused_local_variable: error
+    dead_code: error
+    invalid_use_of_visible_for_testing_member: error
+
+linter:
+  rules:
+    - always_declare_return_types
+    - avoid_dynamic_calls
+    - avoid_slow_async_io
+    - cancel_subscriptions
+    - close_sinks
+    - comment_references
+    - directives_ordering
+    - implicit_call_tearoffs
+    - only_throw_errors
+    - prefer_final_locals
+    - prefer_single_quotes
+    - require_trailing_commas
+    - test_types_in_equals
+    - throw_in_finally
+    - unawaited_futures
+    - unnecessary_parenthesis
+    - use_super_parameters

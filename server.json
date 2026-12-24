@@ -1,0 +1,17 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.factiostudio/locapush",
+  "title": "Locapush",
+  "description": "Translate Flutter and iOS app strings and publish them over the air, without a store release.",
+  "version": "1.0.0",
+  "websiteUrl": "https://locapush.factiostudio.com/connector",
+  "icons": [
+    {
+      "src": "https://locapush.factiostudio.com/locapush-icon.png",
+      "mimeType": "image/png",
+      "sizes": ["192x192"]
+    }
+  ],
+  "repository": { "url": "https://github.com/canpeksoz/locapush", "source": "github" },
+  "remotes": [{ "type": "streamable-http", "url": "https://mcp.locapush.factiostudio.com/mcp" }]
+}

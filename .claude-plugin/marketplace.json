@@ -1,0 +1,12 @@
+{
+  "name": "locapush",
+  "owner": { "name": "Factio Studio", "url": "https://factiostudio.com" },
+  "description": "Change the text in your Flutter or iOS app without a store release.",
+  "plugins": [
+    {
+      "name": "locapush",
+      "source": "./plugin",
+      "description": "Translate your Flutter or iOS app with your own assistant and publish the text over the air, without a store release."
+    }
+  ]
+}

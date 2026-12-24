@@ -1,0 +1,1 @@
+{"locale":"en","dir":"ltr","strings":{"actions.refresh":"Check for new copy","cart.items":"{count, plural, one {# item} other {# items}}","home.direction":"This screen reads left to right.","home.greeting":"Hello, {name}.","home.subtitle":"The text on this screen was downloaded, not compiled in.","home.title":"Over-the-air copy"}}

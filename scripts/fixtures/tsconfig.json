@@ -1,0 +1,13 @@
+{
+  // Exists so type-aware eslint can parse `cobalt.d.mts`: a file outside every project is a parse
+  // error, not a skip. The declaration is type-checked for real by the suites that import it.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["node"],
+    "paths": {
+      "@locapush/shared": ["../../packages/shared/src/index.ts"]
+    }
+  },
+  "include": ["*.d.mts"]
+}

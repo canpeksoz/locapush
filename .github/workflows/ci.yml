@@ -1,0 +1,264 @@
+# Every gate this project has, run by something other than a person remembering.
+#
+# WHY THIS EXISTS, and it is the finding of 2026-09-15 rather than housekeeping. There was no CI in
+# this repository at all: `pnpm lint`, `pnpm typecheck`, the unit suites, the rules suite and the
+# emulator-backed integration suites had only ever run when somebody typed them. The Flutter package
+# was the proof of what that costs — 161 passing Dart tests that NOTHING had ever executed, and a
+# README claiming "147 tests" because they had been counted rather than run. A gate nobody runs is
+# documentation with a `test` extension.
+#
+# It matters more now than it did: M5a starts in the app repo, and an integration failure there needs
+# "is the SDK green?" to be answerable without asking a person.
+#
+# WHAT IS DELIBERATELY NOT HERE. `check:auth-config`, `check:callables` and `check:bundles` all ask
+# PRODUCTION. They are the right checks after a deploy and the wrong ones on every push: they would
+# turn a code change into traffic against the live project, and they would go red for reasons that
+# have nothing to do with the commit. They stay in DEPLOY.md, tied to the deploy.
+#
+# NOTHING HERE SKIPS QUIETLY. The panel's integration suite skips loudly on a laptop when the
+# emulators are down, which is right there and wrong here, so this workflow sets
+# TMS_REQUIRE_EMULATORS=1 and that skip becomes a failure carrying the same reason.
+
+name: CI
+
+on:
+  push:
+    branches: [main] # not tags: the SDK tags sit on commits that were tested on main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # A newer push supersedes an older run on the same ref; a run on `main` is never cancelled.
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  # `engines` in package.json is ">=24 <25", and the Functions runtime is nodejs24.
+  NODE_VERSION: '24'
+  # Pinned rather than `latest`: the CLI decides how emulators behave, and a silent upgrade is a
+  # change to what these gates measure. 15.37.0 is what the suites were last run with by hand.
+  FIREBASE_TOOLS_VERSION: '15.37.0'
+
+jobs:
+  checks:
+    name: lint, typecheck, unit, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # TAGS ARE REQUIRED, not decoration: `packages/shared/test/sdk-pin.test.ts` compares the
+          # tree at SDK_GIT_REF with the tree at HEAD, and it announces a skip when it cannot see
+          # tags. A shallow checkout would turn that instrument off and still report green.
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      # `packageManager` in package.json pins pnpm exactly; corepack is what honours it. No
+      # third-party action is used for this, so nothing here runs code that has not been read.
+      - name: Enable pnpm
+        run: corepack enable
+
+      - name: Locate the pnpm store
+        id: pnpm-store
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v6
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: pnpm-${{ runner.os }}-
+
+      # `--frozen-lockfile` so a lockfile that does not match package.json fails the run instead
+      # of being silently updated: CI must install what a developer's machine installs.
+      - run: pnpm install --frozen-lockfile
+
+      # `pnpm lint` is eslint + prettier + check:tracked + check:control-chars. check:tracked lists
+      # every path on disk and requires each untracked one to match a rule with a written reason, so
+      # it needs the real working tree, which is what checkout gives it.
+      - run: pnpm lint
+
+      - run: pnpm typecheck
+
+      - run: pnpm -r test
+
+      # The build is a gate, not a convenience: `apps/panel/scripts/assert-production-build.mjs`
+      # reads the EMITTED bytes and fails if an emulator marker survived into them or a production
+      # marker is missing. This repo once shipped a production bundle wired to 127.0.0.1 with every
+      # other gate green.
+      - run: pnpm build
+
+      # The forbidden-term scan over the EMITTED panel (brief 2.4; the product ruling of 2026-11-09, docs/
+      # DECISIONS.md): every string in every chunk, old UI and `@locapush/shared` server messages
+      # included, because source-level `pnpm check:copy` reads only `apps/panel/src/v2`. Third-party
+      # strings are excused only by BUNDLE_ALLOW in the script, keyed by chunk, exact text and a
+      # nearby fragment of the library; our own copy using the same word still fails (self-test 10).
+      - run: pnpm check:copy:bundle
+
+  emulators:
+    name: rules and integration suites
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      # `packageManager` in package.json pins pnpm exactly; corepack is what honours it. No
+      # third-party action is used for this, so nothing here runs code that has not been read.
+      - name: Enable pnpm
+        run: corepack enable
+
+      - name: Locate the pnpm store
+        id: pnpm-store
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v6
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: pnpm-${{ runner.os }}-
+
+      # The Firestore and Storage emulators are Java programs. Without this they fail to start, and
+      # the suites below would skip rather than fail if nothing forced them.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      # `--frozen-lockfile` so a lockfile that does not match package.json fails the run instead
+      # of being silently updated: CI must install what a developer's machine installs.
+      - run: pnpm install --frozen-lockfile
+
+      - name: Install the Firebase CLI
+        run: npm install --global firebase-tools@${{ env.FIREBASE_TOOLS_VERSION }}
+
+      # `--project demo-locapush` is what makes these run against a DEMO project: the emulators refuse to
+      # reach any real service for a `demo-` prefixed id, so a misconfigured suite cannot touch
+      # production even by accident.
+      - name: Security rules
+        run: pnpm test:rules
+
+      - name: Functions integration
+        run: pnpm --filter @locapush/functions test:integration
+
+      # This one does not start its own emulators — it expects a pair and probes for them. The probe
+      # normally announces a loud skip; TMS_REQUIRE_EMULATORS turns that into a failure, so a job
+      # that could not reach them cannot report success.
+      - name: Panel integration
+        env:
+          TMS_REQUIRE_EMULATORS: '1'
+        run: |
+          firebase emulators:exec --only firestore,auth --project demo-locapush \
+            "pnpm --filter @locapush/panel test:integration"
+
+  e2e:
+    name: e2e (Playwright, emulators, old UI + v2)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      # `packageManager` in package.json pins pnpm exactly; corepack is what honours it. No
+      # third-party action is used for this, so nothing here runs code that has not been read.
+      - name: Enable pnpm
+        run: corepack enable
+
+      - name: Locate the pnpm store
+        id: pnpm-store
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v6
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: pnpm-${{ runner.os }}-
+
+      # The Firestore and Storage emulators are Java programs.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Install the Firebase CLI
+        run: npm install --global firebase-tools@${{ env.FIREBASE_TOOLS_VERSION }}
+
+      # The browser matching the pinned `playwright` package, with the system libraries it needs.
+      - name: Install Chromium for Playwright
+        run: pnpm exec playwright install --with-deps chromium
+
+      # Builds functions/lib, starts a fresh emulator suite (`--project demo-locapush`, default ports),
+      # seeds Cobalt through the real publish callable, starts two panel dev servers (VITE_UI_V2
+      # true and false, set explicitly; M7 cutover), then runs every Playwright project
+      # (e2e/playwright.config.ts): the OLD UI's golden path at 1440 at / on the flag-off server and
+      # at /legacy on the flag-on one (brief 7.3; green before and after every milestone), the
+      # cutover checks, and the v2 specs by the build default at 1440 and 390 — golden path, bulk
+      # translate (7.5), axe + no sideways scroll on every page in both themes (7.7, section 8),
+      # the keyboard walkthrough (7.7) and the 544 x 52 cold load (section 8). Each spec file
+      # resets the emulators to the seed first (e2e/support/reset.ts).
+      - name: Golden path and v2 e2e
+        run: pnpm test:e2e
+
+      # Traces and screenshots of a failed run; nothing is uploaded when it passes.
+      - name: Keep the Playwright output of a failed run
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-test-results
+          path: test-results/
+          retention-days: 7
+
+  sdk:
+    name: Flutter package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Cloned from Flutter's own repository rather than through a third-party action: this is the
+      # only place in the workflow that would otherwise run code nobody here has read.
+      - name: Cache the Flutter SDK
+        id: flutter-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/flutter
+          key: flutter-stable-${{ runner.os }}-v1
+
+      - name: Install Flutter
+        if: steps.flutter-cache.outputs.cache-hit != 'true'
+        run: git clone --depth 1 --branch stable https://github.com/flutter/flutter.git "$HOME/flutter"
+
+      - name: Put Flutter on the PATH
+        run: echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
+
+      # The version is PRINTED rather than pinned. `pubspec.yaml` requires flutter >=3.35.0 and
+      # dart ^3.9.0; within that, tracking stable is what a consuming app does too. Printing it means
+      # a failure that turns out to be a toolchain change is readable in the log rather than guessed.
+      - run: flutter --version
+
+      - name: The package's own suite
+        working-directory: packages/locapush_flutter
+        run: flutter test
+
+  swift:
+    name: Swift package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # The runner image comes with Swift. The root Package.swift is the manifest apps install from, so
+      # this tests that one and not the copy inside packages/locapush_swift.
+      - run: swift --version
+
+      - run: swift test

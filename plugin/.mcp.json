@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "locapush": {
+      "type": "http",
+      "url": "https://mcp.locapush.factiostudio.com/mcp"
+    }
+  }
+}

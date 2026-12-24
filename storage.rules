@@ -1,0 +1,45 @@
+rules_version = '2';
+
+// Cloud Storage security rules for Locapush's DEFAULT bucket.
+//
+// Nothing in this bucket is client-visible, so nothing in it is readable. That
+// is the whole file, and the rest of this comment is why.
+//
+// This bucket used to hold the published bundle tree, and `bundles/**` carried
+// `allow read: if true` so shipped apps could download a release over the air.
+// On 2026-09-11 the bundles moved to a bucket of their own,
+// `__FIREBASE_PROJECT_ID__-bundles`; DEPLOY.md carries the decision and the commands that
+// created it. The move happened because public read on Cloud Storage comes from
+// an IAM binding, and IAM CANNOT BE SCOPED TO A PREFIX: a public binding is
+// bucket-wide, so opening this bucket up in order to serve `bundles/**` would
+// have exposed everything ever stored here, including whatever gets stored here
+// next. A separate bucket is what makes "public" mean exactly the bundles.
+//
+// That bucket is governed by IAM and NEVER CONSULTS THIS FILE. Apps fetch from
+// `storage.googleapis.com/__FIREBASE_PROJECT_ID__-bundles/...`, a Cloud Storage endpoint on
+// which Firebase Storage rules are not evaluated at all -- so an `allow read`
+// written here grants nothing there, and the clause that used to live here was
+// describing a world that had stopped existing. A security file that describes
+// the wrong world is the hazard, even while it happens to be harmless: it was
+// harmless only because client writes were denied and because the publisher now
+// refuses to start with `BUNDLES_BUCKET` unset.
+//
+// So what is left is a bucket clients have no business in at all. Cloud
+// Functions reach it through the Admin SDK, which bypasses these rules by
+// definition, so denying everything costs the product nothing -- and unlike a
+// path-shaped allowance it stays true as new things get stored here.
+//
+// There is therefore NO client-readable path in this bucket. `allPaths=**`
+// matches every object at every depth, including `bundles/`, and nothing else
+// in this file can grant what it denies. `rules-tests/storage.test.ts` pins
+// that for an anonymous caller AND for a fully authenticated, verified,
+// in-domain project member, because "anonymous users are denied" is the
+// assertion that would survive somebody re-opening the bucket to signed-in
+// users.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

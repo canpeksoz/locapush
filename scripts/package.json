@@ -1,0 +1,5 @@
+{
+  "//": "Lets Node run scripts/*.ts as ES modules without reparsing (exportProjectReadOnly.ts). Not a workspace package.",
+  "type": "module",
+  "private": true
+}

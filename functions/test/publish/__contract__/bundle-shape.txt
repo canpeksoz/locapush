@@ -1,0 +1,16 @@
+locales.*.dir: string
+locales.*.locale: string
+locales.*.strings.*: string
+locales.*.strings: object
+locales.*: object
+locales: object
+manifest.locales.*.bytes: number
+manifest.locales.*.dir: string
+manifest.locales.*.hash: string
+manifest.locales.*.path: string
+manifest.locales.*: object
+manifest.locales: object
+manifest.publishedAt: string
+manifest.sourceLocale: string
+manifest.version: number
+manifest: object

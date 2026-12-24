@@ -1,0 +1,299 @@
+/*
+ * Redesign (UI v2) tokens: light and dark, from design/export/design/tokens.json
+ * and the `Main` artboard (design system page).
+ *
+ * SCOPING. The old UI reads the same shadcn variable names from `:root` in
+ * index.css, and several of them carry DIFFERENT values there (for example
+ * `--border-strong` is #DEDEE2 in the old UI and #D6D6DC here; the reviewed
+ * status pair is #DFF5E7/#177A3D there and #E6F4EC/#1A7F45 here). Writing the
+ * new values on `:root` would restyle every existing screen. So every value
+ * below is declared on `[data-ui='v2']` only: the old UI renders exactly as it
+ * did, and anything inside a v2 root (see src/ui/root.tsx) inherits the new
+ * palette through the same variable names, so the existing Tailwind utilities
+ * (`bg-background`, `text-muted-foreground`, ...) just work inside it.
+ * Milestone 7 moves these blocks to `:root` and deletes the old ones.
+ *
+ * THEME. Dark applies when the v2 root itself carries `data-theme="dark"`, or
+ * when `<html data-theme="dark">` and the v2 root has no theme of its own. The
+ * ThemeProvider always writes the resolved theme ("light" | "dark", never
+ * "system") so CSS never has to know about the system preference.
+ */
+
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/jetbrains-mono';
+
+[data-ui='v2'] {
+  color-scheme: light;
+
+  /* Typography: Inter for UI, JetBrains Mono for keys, codes and snippets.
+     Overriding the variables (not just font-family) makes Tailwind's
+     `font-sans` / `font-mono` utilities resolve to the v2 faces inside. */
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+  --background: #f7f7f8;
+  --foreground: #18181b;
+  --card: #ffffff;
+  --card-foreground: #18181b;
+  --popover: #ffffff;
+  --popover-foreground: #18181b;
+
+  --primary: #4c5bd4;
+  --primary-hover: #3d4bc0;
+  --primary-foreground: #ffffff;
+  --primary-tint: #eef0fb;
+  --primary-tint-strong: #dde1f4;
+  /* Primary as text on tinted surfaces (pills, placeholder chips, links). */
+  --primary-ink: #3d4bc0;
+
+  --secondary: #f1f1f3;
+  --secondary-foreground: #18181b;
+  --muted: #fbfbfc;
+  --muted-foreground: #6e6e77;
+  --subtle: #f1f1f3;
+  /* Text ON --subtle (segmented control, empty status). --muted-foreground is
+     4.48:1 there, under AA; #62626B is the screens' own secondary text. */
+  --subtle-foreground: #62626b;
+  --faint: #8a8a92;
+  --placeholder: #9a9aa1;
+  --accent: #f1f1f3;
+  --accent-foreground: #18181b;
+  --zebra: #f8f8fa;
+  --border-hairline: #f0f0f2;
+
+  --border: #e4e4e8;
+  --border-strong: #d6d6dc;
+  --input: #e0e0e4;
+  --ring: #4c5bd4;
+
+  --destructive: #b3403a;
+  --destructive-foreground: #ffffff;
+  --destructive-tint: #fae7e5;
+  --destructive-border: #eab8b4;
+
+  /* Success: #1F8A4C is 4.4:1 on white, below AA for text, so text uses
+     #1A7F45 (brief 3.3, Main artboard) and bars/dots keep #1F8A4C. */
+  --success: #1a7f45;
+  --success-dot: #1f8a4c;
+  --success-tint: #e6f4ec;
+  /* Success as TEXT on its tint (pills, reviewed chip): #1A7F45 is 4.44:1 on
+     #E6F4EC, a hair under AA, so text on the tint takes one step darker. */
+  --success-foreground: #177a3d;
+  --warning: #b07a00;
+  /* Warning as TEXT on the warning tint (Main pills): #B07A00 is under AA there. */
+  --warning-foreground: #8a5e00;
+  --warning-tint: #fcf0d4;
+
+  /* Inverse surface: the success toast and the bulk action bar. */
+  --inverse: #18181b;
+  --inverse-foreground: #ededf0;
+  --inverse-muted: #9a9aa6;
+  --inverse-link: #a9b1f7;
+  --inverse-success: #4ade80;
+
+  /* Translation status (guideline 3.2). `--status-X` is the tint, `-foreground`
+     the text colour, `-dot` the bar / dot colour. */
+  --status-source: #eef1f8;
+  --status-source-foreground: #5a6478;
+  --status-source-dot: #5a6478;
+  --status-empty: #f1f1f3;
+  --status-empty-foreground: #62626b;
+  --status-empty-dot: #84848c;
+  --status-machine: #fcf0d4;
+  --status-machine-foreground: #8a5e00;
+  --status-machine-dot: #9a6a00;
+  --status-reviewed: #e6f4ec;
+  --status-reviewed-foreground: #177a3d;
+  --status-reviewed-dot: #1f8a4c;
+  --status-outdated: #e8effc;
+  --status-outdated-foreground: #3366cc;
+  --status-outdated-dot: #3366cc;
+  --status-attention: #fae7e5;
+  --status-attention-foreground: #b3403a;
+  --status-attention-dot: #b3403a;
+
+  /* Carried over from the old UI's palette (index.css :root), the same values, declared here so
+     the dark block below must answer for each (ruling 2026-11-09 #3). Drawn by old
+     components a v2 page can still show: the RTL and platform pills (components/ui/pill.tsx,
+     LocaleColumnPicker, DropZone), the New key row (NewKeyRow) and the export dialog's selected
+     card (ExportDialog, opened from the v2 Keys page). */
+  --rtl-badge: #f1ebf9;
+  --rtl-badge-foreground: #7a5ea6;
+  --platform-badge: #eaf3fb;
+  --platform-badge-foreground: #2a6496;
+  --row-selected: #f7f8fd;
+  --border-rule: #e6e6e9;
+
+  /* Code block: dark in BOTH themes, so the dark block repeats these. */
+  --code-surface: #0f0f13;
+  --code-foreground: #ededf0;
+  --code-muted: #9a9aa6;
+  --code-border: #26262e;
+  --code-border-strong: #34343e;
+  --code-accent: #a9b1f7;
+  --code-string: #4ade80;
+  --code-tab-active: #7581f0;
+  --code-comment: #9a9aa6;
+
+  /* Elevation: sm on menus and popovers, lg on modals; none in dark. */
+  --elevation-menu: 0 4px 12px rgba(24, 24, 27, 0.08);
+  --elevation-overlay: 0 16px 40px rgba(24, 24, 27, 0.12);
+  --elevation-toast: 0 8px 24px rgba(24, 24, 27, 0.16);
+  --scrim: rgba(24, 24, 27, 0.32);
+
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-feature-settings: 'cv11', 'ss01';
+}
+
+[data-ui='v2'][data-theme='dark'],
+:root[data-theme='dark'] [data-ui='v2']:not([data-theme]) {
+  color-scheme: dark;
+
+  --background: #0b0b0e;
+  --foreground: #ededf0;
+  --card: #131318;
+  --card-foreground: #ededf0;
+  --popover: #131318;
+  --popover-foreground: #ededf0;
+
+  --primary: #7581f0;
+  --primary-hover: #8a94f4;
+  --primary-foreground: #0b0b0e;
+  --primary-tint: #1c1f3a;
+  --primary-tint-strong: #262a4d;
+  --primary-ink: #a9b1f7;
+
+  --secondary: #1d1d24;
+  --secondary-foreground: #ededf0;
+  --muted: #17171d;
+  --muted-foreground: #9a9aa6;
+  --subtle: #1d1d24;
+  --subtle-foreground: #a3a3ae;
+  --faint: #6e6e7a;
+  --placeholder: #5e5e6a;
+  --accent: #1d1d24;
+  --accent-foreground: #ededf0;
+  --zebra: #16161c;
+  --border-hairline: #1c1c23;
+
+  --border: #26262e;
+  --border-strong: #34343e;
+  --input: #2c2c35;
+  --ring: #7581f0;
+
+  --destructive: #f07167;
+  --destructive-foreground: #0b0b0e;
+  --destructive-tint: #3a1a18;
+  --destructive-border: #5a2a26;
+
+  --success: #4ade80;
+  --success-dot: #4ade80;
+  --success-tint: #0f2a1a;
+  --success-foreground: #4ade80;
+  --warning: #fbbf24;
+  --warning-foreground: #fbbf24;
+  --warning-tint: #2e2408;
+
+  --inverse: #ededf0;
+  --inverse-foreground: #18181b;
+  --inverse-muted: #62626b;
+  --inverse-link: #3d4bc0;
+  --inverse-success: #1f8a4c;
+
+  /* Dark fg / dot values are the Main artboard's "Dark fg" column. Dark tints
+     are not in the design; they reuse the dark semantic tints (DECISIONS M1). */
+  --status-source: #1d1d24;
+  --status-source-foreground: #8b96ad;
+  --status-source-dot: #8b96ad;
+  --status-empty: #1d1d24;
+  --status-empty-foreground: #9a9aa6;
+  --status-empty-dot: #6e6e7a;
+  --status-machine: #2e2408;
+  --status-machine-foreground: #fbbf24;
+  --status-machine-dot: #fbbf24;
+  --status-reviewed: #0f2a1a;
+  --status-reviewed-foreground: #4ade80;
+  --status-reviewed-dot: #4ade80;
+  --status-outdated: #16203a;
+  --status-outdated-foreground: #7aa2f7;
+  --status-outdated-dot: #7aa2f7;
+  --status-attention: #2a1615;
+  --status-attention-foreground: #f49a92;
+  --status-attention-dot: #f07167;
+
+  /* The old palette's six, in dark (ruling 2026-11-09 #3). None was designed; each reuses
+     a dark token with the same role, so no new colour is invented: the RTL pill takes the primary
+     tint and ink (its light purple has no dark twin), the platform pill the blue of the outdated
+     status (the same hue family as its light blue), a selected row or card the primary tint (what
+     selection is in v2), and the rule line the ordinary border. Contrast: src/test/ui/tokens.test.ts. */
+  --rtl-badge: var(--primary-tint);
+  --rtl-badge-foreground: var(--primary-ink);
+  --platform-badge: var(--status-outdated);
+  --platform-badge-foreground: var(--status-outdated-foreground);
+  --row-selected: var(--primary-tint);
+  --border-rule: var(--border);
+
+  --elevation-menu: none;
+  --elevation-overlay: none;
+  --elevation-toast: none;
+  --scrim: rgba(0, 0, 0, 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-ui='v2'] *,
+  [data-ui='v2'] *::before,
+  [data-ui='v2'] *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/*
+ * Tailwind v4 names for the v2-only variables. `inline` keeps them as
+ * `var(--x)` references, so they resolve per scope. Names that already exist
+ * in index.css (`--color-background`, `--color-primary-tint`, ...) are not
+ * repeated: they already point at the same variables.
+ */
+@theme inline {
+  --color-success: var(--success);
+  --color-success-dot: var(--success-dot);
+  --color-success-tint: var(--success-tint);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-tint: var(--warning-tint);
+  --color-zebra: var(--zebra);
+  --color-inverse: var(--inverse);
+  --color-inverse-foreground: var(--inverse-foreground);
+  --color-inverse-muted: var(--inverse-muted);
+  --color-inverse-link: var(--inverse-link);
+  --color-inverse-success: var(--inverse-success);
+
+  --color-status-source-dot: var(--status-source-dot);
+  --color-status-empty-dot: var(--status-empty-dot);
+  --color-status-reviewed-dot: var(--status-reviewed-dot);
+  --color-status-outdated-dot: var(--status-outdated-dot);
+  --color-status-attention: var(--status-attention);
+  --color-status-attention-foreground: var(--status-attention-foreground);
+  --color-status-attention-dot: var(--status-attention-dot);
+
+  --color-code-muted: var(--code-muted);
+  --color-code-border: var(--code-border);
+  --color-code-border-strong: var(--code-border-strong);
+  --color-code-accent: var(--code-accent);
+  --color-code-tab-active: var(--code-tab-active);
+
+  /* The design's three radii by role. The old UI owns `rounded-md/lg/xl/2xl`
+     with different values, so v2 gets role names instead of redefining them. */
+  --radius-control: 6px;
+  --radius-card: 10px;
+  --radius-overlay: 14px;
+
+  --shadow-menu: var(--elevation-menu);
+  --shadow-overlay: var(--elevation-overlay);
+  --shadow-toast: var(--elevation-toast);
+}

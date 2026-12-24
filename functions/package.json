@@ -1,0 +1,30 @@
+{
+  "name": "@locapush/functions",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "lib/index.js",
+  "engines": {
+    "node": "24"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:integration": "firebase emulators:exec --only firestore --project demo-locapush \"vitest run --config vitest.integration.config.ts\""
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "0.124.0",
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "express": "5.2.1",
+    "firebase-admin": "14.3.0",
+    "firebase-functions": "7.3.2",
+    "zod": "4.5.4"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.6",
+    "esbuild": "0.28.2",
+    "typescript": "6.0.3",
+    "vitest": "5.0.0"
+  }
+}

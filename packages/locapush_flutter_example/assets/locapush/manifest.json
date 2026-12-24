@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "publishedAt": "2026-09-11T07:02:37.011Z",
+  "sourceLocale": "en",
+  "locales": {
+    "en": {
+      "path": "1/en.json",
+      "hash": "c04d69f5",
+      "bytes": 332,
+      "dir": "ltr"
+    },
+    "tr": {
+      "path": "1/tr.json",
+      "hash": "e9e85878",
+      "bytes": 334,
+      "dir": "ltr"
+    },
+    "ar": {
+      "path": "1/ar.json",
+      "hash": "b6f1b9c2",
+      "bytes": 439,
+      "dir": "rtl"
+    }
+  }
+}

@@ -1,0 +1,53 @@
+# Lints for the Flutter SDK.
+#
+# `flutter_lints` is the recommended set, and this file only adds to it. The
+# additions are the ones that would have caught a real class of bug in a package
+# whose whole job is reading bytes somebody else wrote:
+#
+#   - the three `strict-*` language modes turn an implicit `dynamic` into an
+#     analyzer error, so a JSON value cannot reach a string field without a
+#     check
+#   - `always_declare_return_types` and `avoid_dynamic_calls` close the same
+#     hole from the other side
+#   - `unawaited_futures` is load-bearing here: the background refresh is
+#     deliberately not awaited exactly once, and this makes every OTHER
+#     un-awaited future an error rather than a shrug
+include: package:flutter_lints/flutter.yaml
+
+# 100 columns, matching `.prettierrc.json` at the repo root. One repo, one line
+# width, whatever the language.
+formatter:
+  page_width: 100
+
+analyzer:
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+  errors:
+    # An unused import or a dead null-aware in a package this small is a leftover
+    # from an edit, not a style preference.
+    unused_import: error
+    unused_local_variable: error
+    dead_code: error
+    invalid_use_of_visible_for_testing_member: error
+
+linter:
+  rules:
+    - always_declare_return_types
+    - avoid_dynamic_calls
+    - avoid_slow_async_io
+    - cancel_subscriptions
+    - close_sinks
+    - comment_references
+    - directives_ordering
+    - implicit_call_tearoffs
+    - only_throw_errors
+    - prefer_final_locals
+    - prefer_single_quotes
+    - require_trailing_commas
+    - test_types_in_equals
+    - throw_in_finally
+    - unawaited_futures
+    - unnecessary_parenthesis
+    - use_super_parameters

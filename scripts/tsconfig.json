@@ -1,0 +1,13 @@
+{
+  "extends": "../tsconfig.base.json",
+  // The TypeScript scripts Node 24 runs directly (Item 8). `erasableSyntaxOnly` makes tsc refuse
+  // anything Node's type stripping cannot run (enums, parameter properties, namespaces), and
+  // `allowImportingTsExtensions` lets one script import another by the `.ts` path Node needs.
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["node"],
+    "erasableSyntaxOnly": true,
+    "allowImportingTsExtensions": true
+  },
+  "include": ["*.ts"]
+}

@@ -1,0 +1,7 @@
+{
+  "name": "@locapush/rules-tests",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Emulator tests for firestore.rules and storage.rules. Not a workspace package: it is run by the repo-root `test:rules` script. This file exists only to declare that the files here are ES modules, which is what vitest's config loader looks for.",
+  "type": "module"
+}

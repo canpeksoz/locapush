@@ -1,0 +1,12 @@
+{
+  "name": "locapush",
+  "displayName": "Locapush",
+  "version": "1.0.0",
+  "description": "Translate your Flutter or iOS app with your own assistant and publish the text over the air, without a store release. Includes the Locapush connector and a skill that knows the whole workflow.",
+  "author": { "name": "Factio Studio", "url": "https://factiostudio.com" },
+  "homepage": "https://locapush.factiostudio.com/connector",
+  "repository": "https://github.com/canpeksoz/locapush",
+  "license": "MIT",
+  "privacyPolicyUrl": "https://factiostudio.com/privacy#locapush",
+  "keywords": ["localization", "translation", "i18n", "flutter", "ios", "over-the-air"]
+}
