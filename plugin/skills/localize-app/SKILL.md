@@ -52,4 +52,5 @@ published.
 
 - Translate the meaning in the app's tone. Keep product names as they are.
 - Keep buttons and tab labels short: a longer word can break the layout.
-- Use one word for one thing in the whole app. Read the existing translations before you add new ones.
+- Use one word for one thing in the whole app. Read the app's own translation files before you add new
+  translations.

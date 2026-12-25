@@ -138,9 +138,10 @@ The connector lets people work from Claude, Cursor and other assistants. It need
 5. Add `https://mcp-....run.app/mcp` to your assistant. The [README](../README.md) shows how for each one.
 
 **Anyone with a Google account can sign in to the connector.** Each person gets a private space with at
-most 3 apps, 5,000 strings and 30 languages per app, and 10 publishes a day per app, and may send 2,000 calls
-and 100,000 strings a day. These numbers are in `functions/src/mcp/config.ts`. The panel shows these spaces
-but changes nothing in them. To switch the connector off, leave `MCP_ISSUER_URL` empty and deploy it again.
+most 3 apps, 5,000 strings and 30 languages per app, and 10 publishes a day per app (20 releases with
+rollbacks), and may send 2,000 calls and 100,000 strings a day. These numbers are in
+`functions/src/mcp/config.ts`. The panel shows these spaces but changes nothing in them. To switch the
+connector off, leave `MCP_ISSUER_URL` empty and deploy it again.
 
 ## 6. Machine translation in the panel (optional)
 

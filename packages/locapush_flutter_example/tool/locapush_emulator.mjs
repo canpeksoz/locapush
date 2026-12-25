@@ -30,8 +30,8 @@
  *   node tool/locapush_emulator.mjs source  --project example-app --key home.title --text "New copy"
  *   node tool/locapush_emulator.mjs publish --project example-app
  */
-import { execFileSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -149,21 +149,18 @@ function assertEmulated() {
 async function importTypeScript(entryPoint, outputName) {
   const outfile = join(APP, 'build', 'tool', outputName);
   mkdirSync(dirname(outfile), { recursive: true });
-  execFileSync(
-    join(REPO, 'functions', 'node_modules', '.bin', 'esbuild'),
-    [
-      entryPoint,
-      '--bundle',
-      '--platform=node',
-      '--format=esm',
-      '--target=node20',
-      '--external:firebase-admin',
-      '--external:firebase-admin/*',
-      `--outfile=${outfile}`,
-      '--log-level=warning',
-    ],
-    { cwd: join(REPO, 'functions'), stdio: ['ignore', 'ignore', 'inherit'] },
-  );
+  // The JavaScript API and not `.bin/esbuild`: on Windows that file is a shell script node cannot start.
+  createRequire(join(REPO, 'functions', 'package.json'))('esbuild').buildSync({
+    entryPoints: [entryPoint],
+    absWorkingDir: join(REPO, 'functions'),
+    bundle: true,
+    platform: 'node',
+    format: 'esm',
+    target: 'node20',
+    external: ['firebase-admin', 'firebase-admin/*'],
+    outfile,
+    logLevel: 'warning',
+  });
   return import(pathToFileURL(outfile).href);
 }
 
